@@ -1,0 +1,16 @@
+@page "/events"
+@inject EventService EventService
+
+<PageTitle>Event List</PageTitle>
+
+<h1>Event List</h1>
+
+<Virtualize Items="EventService.Events" Context="eventItem" SpacerElement="div">
+    <div @key="eventItem.Id" class="card mb-3">
+        <div class="card-body">
+            <h2 class="h4">@eventItem.Name</h2>
+            <p>@eventItem.Date.ToString("MMMM d, yyyy 'at' h:mm tt") - @eventItem.Location</p>
+            <NavLink class="btn btn-primary" href="@($"/events/{eventItem.Id}")">View details</NavLink>
+        </div>
+    </div>
+</Virtualize>

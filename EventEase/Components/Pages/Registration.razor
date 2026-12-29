@@ -1,0 +1,91 @@
+@page "/registration"
+@page "/registration/{EventId:int}"
+@inject EventService EventService
+@inject RegistrationService RegistrationService
+@inject UserSessionService UserSession
+
+<PageTitle>Event Registration</PageTitle>
+
+<h1>Event Registration</h1>
+
+@if (EventId is not null)
+{
+    var selectedEvent = EventService.GetById(EventId.Value);
+    if (selectedEvent is null)
+    {
+        <h1>Event not found</h1>
+        <p>The event ID @EventId does not match any event.</p>
+    }
+    else
+    {
+        <h2 class="h4">@selectedEvent.Name</h2>
+        <EditForm Model="FormModel" OnValidSubmit="Register">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="mb-3">
+                <label class="form-label" for="registration-name">Name</label>
+                <InputText id="registration-name" class="form-control" @bind-Value="FormModel.Name" />
+                <ValidationMessage For="@(() => FormModel.Name)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="registration-email">Email</label>
+                <InputText id="registration-email" class="form-control" @bind-Value="FormModel.Email" />
+                <ValidationMessage For="@(() => FormModel.Email)" />
+            </div>
+
+            @if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                <div class="alert alert-danger">@ErrorMessage</div>
+            }
+            @if (!string.IsNullOrEmpty(SuccessMessage))
+            {
+                <div class="alert alert-success">@SuccessMessage</div>
+            }
+
+            <button type="submit" class="btn btn-primary">Register</button>
+        </EditForm>
+    }
+}
+else
+{
+    <p>Select an event before registering.</p>
+}
+
+<NavLink class="btn btn-link" href="/events">Back to events</NavLink>
+
+@code {
+    [Parameter]
+    public int? EventId { get; set; }
+
+    private RegistrationItem FormModel { get; set; } = new();
+    private string ErrorMessage { get; set; } = string.Empty;
+    private string SuccessMessage { get; set; } = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        FormModel.EventId = EventId ?? 0;
+        ErrorMessage = string.Empty;
+        SuccessMessage = string.Empty;
+    }
+
+    private void Register()
+    {
+        ErrorMessage = string.Empty;
+        SuccessMessage = string.Empty;
+
+        if (RegistrationService.IsDuplicate(FormModel.EventId, FormModel.Email))
+        {
+            ErrorMessage = "This email is already registered for the event.";
+            return;
+        }
+
+        if (RegistrationService.Register(FormModel))
+        {
+            UserSession.SetUser(FormModel.Name);
+            SuccessMessage = "Registration successful.";
+            FormModel = new RegistrationItem { EventId = EventId ?? 0 };
+        }
+    }
+}

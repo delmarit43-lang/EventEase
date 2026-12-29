@@ -1,0 +1,47 @@
+@using EventEase.Models
+
+<article class="card mb-3">
+    <div class="card-body">
+        <EditForm Model="Event" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+
+            <h3>@Event.Name</h3>
+
+            <div class="mb-2">
+                <label class="form-label" for="name-@Event.Id">Event name</label>
+                <InputText id="@($"name-{Event.Id}")"
+                           class="form-control"
+                           @bind-Value="Event.Name" />
+                <ValidationMessage For="@(() => Event.Name)" />
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label" for="date-@Event.Id">Date</label>
+                <InputDate id="@($"date-{Event.Id}")"
+                           Type="InputDateType.DateTimeLocal"
+                           class="form-control"
+                           @bind-Value="Event.Date" />
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label" for="location-@Event.Id">Location</label>
+                <InputText id="@($"location-{Event.Id}")"
+                           class="form-control"
+                           @bind-Value="Event.Location" />
+                <ValidationMessage For="@(() => Event.Location)" />
+            </div>
+
+            <button type="submit" class="btn btn-sm btn-success">Save event</button>
+        </EditForm>
+    </div>
+</article>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public EventItem Event { get; set; } = new();
+
+    private void Save()
+    {
+    }
+}

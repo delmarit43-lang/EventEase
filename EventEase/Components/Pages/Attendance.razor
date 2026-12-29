@@ -1,0 +1,76 @@
+@page "/attendance"
+@page "/attendance/{EventId:int}"
+@inject EventService EventService
+@inject RegistrationService RegistrationService
+
+<PageTitle>Event Attendance</PageTitle>
+
+<h1>Event Attendance</h1>
+
+@if (EventId is not null)
+{
+    var selectedEvent = EventService.GetById(EventId.Value);
+    if (selectedEvent is null)
+    {
+        <h1>Event not found</h1>
+        <p>The event ID @EventId does not match any event.</p>
+    }
+    else
+    {
+        <h2 class="h4">@selectedEvent.Name</h2>
+        var registrations = RegistrationService.GetRegistrations(selectedEvent.Id);
+        if (registrations.Count == 0)
+        {
+            <p>No one has registered for this event.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Attended</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var registration in registrations)
+                    {
+                        <tr @key="registration.Email">
+                            <td>@registration.Name</td>
+                            <td>@registration.Email</td>
+                            <td>@(registration.Attended ? "Yes" : "No")</td>
+                            <td>
+                                <button type="button"
+                                        class="btn btn-sm @(registration.Attended ? "btn-outline-secondary" : "btn-success")"
+                                        @onclick="() => ToggleAttendance(registration)">
+                                    @(registration.Attended ? "Mark absent" : "Mark attended")
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+}
+else
+{
+    <p>Select an event to view attendance.</p>
+}
+
+<NavLink class="btn btn-link" href="/events">Back to events</NavLink>
+
+@code {
+    [Parameter]
+    public int? EventId { get; set; }
+
+    private void ToggleAttendance(RegistrationItem registration)
+    {
+        RegistrationService.SetAttended(
+            registration.EventId,
+            registration.Email,
+            !registration.Attended);
+    }
+}

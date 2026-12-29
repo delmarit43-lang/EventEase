@@ -1,0 +1,29 @@
+﻿@page "/"
+@using EventEase.Models
+@inject EventService EventService
+
+<PageTitle>EventEase - Events</PageTitle>
+
+<h1>Events</h1>
+
+@foreach (var eventItem in Events)
+{
+    <div @key="eventItem.Id">
+        <EventCard Event="eventItem" />
+        <div class="mb-4">
+            <NavLink class="btn btn-primary me-2" href="@($"/events/{eventItem.Id}")">
+                View details
+            </NavLink>
+            <NavLink class="btn btn-outline-primary me-2" href="@($"/registration/{eventItem.Id}")">
+                Register
+            </NavLink>
+            <NavLink class="btn btn-outline-secondary" href="@($"/attendance/{eventItem.Id}")">
+                Attendance
+            </NavLink>
+        </div>
+    </div>
+}
+
+@code {
+    private List<EventItem> Events => EventService.Events;
+}

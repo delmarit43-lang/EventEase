@@ -1,0 +1,32 @@
+@page "/events/{EventId:int}"
+@inject EventService EventService
+
+<PageTitle>Event Details</PageTitle>
+
+@if (Event is null)
+{
+    <h1>Event not found</h1>
+    <p>The event ID @EventId does not match any event.</p>
+}
+else
+{
+    <h1>@Event.Name</h1>
+    <dl>
+        <dt>Date</dt>
+        <dd>@Event.Date.ToString("dddd, MMMM d, yyyy 'at' h:mm tt")</dd>
+        <dt>Location</dt>
+        <dd>@Event.Location</dd>
+    </dl>
+
+    <NavLink class="btn btn-primary me-2" href="@($"/registration/{Event.Id}")">Register</NavLink>
+    <NavLink class="btn btn-outline-secondary" href="@($"/attendance/{Event.Id}")">View attendance</NavLink>
+}
+
+<NavLink class="btn btn-link" href="/events">Back to events</NavLink>
+
+@code {
+    [Parameter]
+    public int EventId { get; set; }
+
+    private EventItem? Event => EventService.GetById(EventId);
+}
